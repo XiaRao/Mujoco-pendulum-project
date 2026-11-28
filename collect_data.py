@@ -4,30 +4,22 @@ import gymnasium as gym
 import numpy as np
 from pathlib import Path
 
-# Creates Mujoco Inverted pendulum and shows the image.
-# render_mode = "human" means demonstrating visible page, the fundamental movements
-# are simulated by mujoco.
 env = gym.make("InvertedPendulum-v5")
 
+target_transitions = 10000
+
 try:
-    # 5 episodes
     transitions = []
     episode = 0
-    while len(transitions) < 100:
+    while len(transitions) < target_transitions:
 
-        # Starting a new attempt.
-        # observation refers to the initial observation, info is extra information.
         observation, info = env.reset()
         step_count = 0
 
-        print(f"\nEpisode {episode + 1}")
-        print("Initial observation:", observation)
-
-        while len(transitions) < 100:
-            # choose a random thrust. 1 digit
+        while len(transitions) < target_transitions:
             action = env.action_space.sample()
 
-            # stores the current observation for collection. 4 digit
+            # stores the current observation for collection. 4 digits
             state = observation.copy()
 
             # env.step(action) executes a thrust, returns the result of that.
@@ -43,29 +35,10 @@ try:
                 "truncated": truncated,
             })
 
-            step_count += 1
+            if len(transitions) % 1000 == 0:
+                print(f"Collected {len(transitions)}/{target_transitions} transitions")
 
-            # turn into 4 components
-            x, angle, velocity, angular_velocity = observation
-
-            # collect the data.
-            print(
-                f"Step {step_count}: "
-                f"action={action[0]:.2f}, "
-                f"x={x:.3f}, "
-                f"angle={angle:.3f}, "
-                f"velocity={velocity:.3f}, "
-                f"angular_velocity={angular_velocity:.3f}, "
-                f"reward={reward}"
-            )
-
-            # The gymnasium environment has pre-set the termination and truncation.
-            # abs(observation[1]) > 0.2 or max 1000 steps.
             if terminated or truncated:
-                print(
-                    f"Episode ended after {step_count} steps. "
-                    f"terminated={terminated}, truncated={truncated}"
-                )
                 episode += 1
                 break
 
